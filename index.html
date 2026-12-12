@@ -1,490 +1,357 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Rizi - 简单的日子，就是幸福的日子">
-    <meta name="keywords" content="Rizi, 日子, 幸福">
-    <link rel="shortcut icon" href="https://raw.githubusercontent.com/platoer/rizi/master/rizilog.png" />
-    <title>Rizi</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Rizi - 简单的日子，就是幸福的日子" />
+  <meta name="keywords" content="Rizi, 日子, 幸福" />
+  <link rel="shortcut icon" href="https://raw.githubusercontent.com/platoer/rizi/master/rizilog.png" />
+  <title>简单的日子 · Rizi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-        :root {
-            --bg-primary: #f8f6f2;
-            --bg-secondary: #ebe8e2;
-            --text-primary: #3a3632;
-            --text-secondary: #6b6460;
-            --text-muted: #9a9590;
-            --accent: #7ca982;
-            --accent-light: #a8c4aa;
-            --water: #c9dde4;
-            --water-deep: #8fb5c4;
-            --sky-top: #d4e4ed;
-            --sky-bottom: #f0f4f3;
-            --mountain-far: #c5d1cf;
-            --mountain-mid: #a8b5b2;
-            --mountain-near: #7a8a86;
-        }
+    :root {
+      --ink-primary: #262421;
+      --ink-secondary: #5c5750;
+      --ink-muted: #8a847c;
+      --celadon: #5e7c68;
+      --celadon-soft: rgba(94, 124, 104, 0.12);
+      --celadon-border: rgba(94, 124, 104, 0.3);
+      --card-bg: rgba(252, 251, 248, 0.72);
+      --card-border: rgba(255, 255, 255, 0.75);
+    }
 
-        html, body {
-            height: 100%;
-        }
+    html, body {
+      height: 100%;
+    }
 
-        body {
-            font-family: 'Noto Serif SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', serif;
-            background: linear-gradient(180deg, 
-                var(--sky-top) 0%, 
-                var(--sky-bottom) 30%,
-                var(--bg-primary) 60%,
-                var(--bg-secondary) 100%
-            );
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            line-height: 1.8;
-            overflow-x: hidden;
-        }
+    body {
+      font-family: 'Noto Serif SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', serif;
+      color: var(--ink-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      line-height: 1.8;
+      overflow-x: hidden;
+      position: relative;
+      background-color: #cfd8d9;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-        /* 自然风景背景 */
-        .nature-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
+    /* 实景摄影背景层（优先读取同目录 bg.jpg，未放置时自动回退到远山湖泊摄影图） */
+    .bg-photo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        url('bg.jpg'),
+        url('https://images.unsplash.com/photo-1778003223399-0564737d6482?fm=jpg&q=80&w=2400&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transform: scale(1.02);
+      animation: slowBreath 36s ease-in-out infinite alternate;
+    }
 
-        /* 远山 */
-        .mountain {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 40%;
-        }
+    @keyframes slowBreath {
+      from { transform: scale(1.02); }
+      to { transform: scale(1.07); }
+    }
 
-        .mountain-far {
-            position: absolute;
-            bottom: 15%;
-            left: -5%;
-            width: 110%;
-            height: 120px;
-            background: var(--mountain-far);
-            clip-path: polygon(
-                0% 100%, 5% 60%, 15% 80%, 25% 40%, 35% 70%, 
-                45% 30%, 55% 60%, 65% 20%, 75% 50%, 85% 35%, 
-                95% 65%, 100% 100%
-            );
-            opacity: 0.5;
-        }
+    /* 柔和光影遮罩，保证前景通透且文字清晰 */
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06) 0%, rgba(20, 28, 28, 0.2) 100%),
+        linear-gradient(180deg, rgba(244, 242, 237, 0.14) 0%, rgba(26, 34, 34, 0.18) 100%);
+    }
 
-        .mountain-mid {
-            position: absolute;
-            bottom: 5%;
-            left: -10%;
-            width: 120%;
-            height: 150px;
-            background: var(--mountain-mid);
-            clip-path: polygon(
-                0% 100%, 8% 55%, 20% 75%, 32% 35%, 44% 60%,
-                56% 25%, 68% 55%, 80% 40%, 92% 70%, 100% 100%
-            );
-            opacity: 0.6;
-        }
+    /* 主容器 */
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      animation: cardArrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 
-        .mountain-near {
-            position: absolute;
-            bottom: 0;
-            left: -5%;
-            width: 110%;
-            height: 80px;
-            background: var(--mountain-near);
-            clip-path: polygon(
-                0% 100%, 10% 60%, 25% 80%, 40% 50%, 55% 70%,
-                70% 45%, 85% 65%, 100% 100%
-            );
-            opacity: 0.3;
-        }
+    @keyframes cardArrive {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-        /* 云朵 */
-        .cloud {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.7);
-            border-radius: 50%;
-            filter: blur(2px);
-        }
+    /* 磨砂玻璃卡片 */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(28px) saturate(135%);
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
+      border-radius: 28px;
+      padding: 54px 42px 42px;
+      border: 1px solid var(--card-border);
+      box-shadow:
+        0 28px 70px rgba(18, 26, 25, 0.16),
+        0 4px 16px rgba(18, 26, 25, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
 
-        .cloud::before,
-        .cloud::after {
-            content: '';
-            position: absolute;
-            background: inherit;
-            border-radius: inherit;
-        }
+    /* 头部 */
+    .header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
 
-        .cloud-1 {
-            width: 100px;
-            height: 35px;
-            top: 8%;
-            left: 10%;
-            animation: drift 60s linear infinite;
-        }
-        .cloud-1::before { width: 50px; height: 25px; top: -10px; left: 15px; }
-        .cloud-1::after { width: 40px; height: 20px; top: -5px; left: 50px; }
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 26px;
+      padding: 3px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(210, 222, 214, 0.85));
+      box-shadow: 0 8px 24px rgba(32, 44, 38, 0.14);
+      overflow: hidden;
+    }
 
-        .cloud-2 {
-            width: 80px;
-            height: 28px;
-            top: 15%;
-            right: 15%;
-            animation: drift 80s linear infinite reverse;
-        }
-        .cloud-2::before { width: 40px; height: 20px; top: -8px; left: 10px; }
-        .cloud-2::after { width: 35px; height: 18px; top: -5px; left: 40px; }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #f5f3ee;
+    }
 
-        .cloud-3 {
-            width: 120px;
-            height: 40px;
-            top: 12%;
-            left: 45%;
-            animation: drift 70s linear infinite;
-            animation-delay: -20s;
-        }
-        .cloud-3::before { width: 60px; height: 30px; top: -12px; left: 20px; }
-        .cloud-3::after { width: 50px; height: 25px; top: -8px; left: 60px; }
+    .title {
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
 
-        @keyframes drift {
-            from { transform: translateX(0); }
-            to { transform: translateX(100vw); }
-        }
+    .subtitle {
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
+      font-size: 17.5px;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
 
-        /* 水面 */
-        .water {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 20%;
-            background: linear-gradient(180deg, 
-                transparent 0%,
-                rgba(143, 181, 196, 0.2) 30%,
-                rgba(201, 221, 228, 0.3) 100%
-            );
-        }
+    /* 细线分隔 */
+    .divider {
+      height: 1px;
+      width: 56%;
+      margin: 0 auto 30px;
+      background: linear-gradient(90deg, transparent, rgba(94, 124, 104, 0.28), transparent);
+    }
 
-        .water-ripple {
-            position: absolute;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            animation: ripple 8s ease-out infinite;
-        }
+    /* 链接区 */
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-        .ripple-1 { width: 60px; height: 20px; bottom: 8%; left: 20%; animation-delay: 0s; }
-        .ripple-2 { width: 80px; height: 25px; bottom: 12%; left: 60%; animation-delay: -2s; }
-        .ripple-3 { width: 50px; height: 18px; bottom: 6%; left: 75%; animation-delay: -4s; }
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 16px;
+      text-decoration: none;
+      transition:
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        @keyframes ripple {
-            0% { transform: scale(0.8); opacity: 0.6; }
-            100% { transform: scale(2); opacity: 0; }
-        }
+    .link-item:hover,
+    .link-item:focus-visible {
+      outline: none;
+      background: rgba(255, 255, 255, 0.9);
+      border-color: var(--celadon-border);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(32, 44, 38, 0.1);
+    }
 
-        /* 主容器 */
-        .container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 480px;
-        }
+    .link-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-        /* 卡片 */
-        .card {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 32px;
-            padding: 56px 48px;
-            box-shadow: 
-                0 4px 32px rgba(122, 138, 134, 0.1),
-                0 1px 3px rgba(0, 0, 0, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
+    .link-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--celadon-soft);
+      color: var(--celadon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
 
-        /* 头部 */
-        .header {
-            text-align: center;
-            margin-bottom: 48px;
-        }
+    .link-item:hover .link-icon {
+      background: var(--celadon);
+      color: #ffffff;
+    }
 
-        .avatar {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            margin: 0 auto 28px;
-            background: linear-gradient(135deg, var(--accent-light), var(--accent));
-            padding: 4px;
-            box-shadow: 0 4px 20px rgba(124, 169, 130, 0.3);
-        }
+    .link-title {
+      font-size: 15.5px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
 
-        .avatar img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--bg-primary);
-        }
+    .link-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-        .title {
-            font-size: 26px;
-            font-weight: 400;
-            letter-spacing: 0.08em;
-            color: var(--text-primary);
-            margin-bottom: 12px;
-        }
+    .link-url {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      transition: color 0.3s ease;
+    }
 
-        .subtitle {
-            font-size: 14px;
-            color: var(--text-secondary);
-            font-weight: 300;
-            letter-spacing: 0.15em;
-        }
+    .link-item:hover .link-url {
+      color: var(--celadon);
+    }
 
-        /* 链接 */
-        .links {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
+    .arrow {
+      color: var(--celadon);
+      display: flex;
+      align-items: center;
+      opacity: 0.45;
+      transform: translateX(-2px);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        .link-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 24px;
-            background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-radius: 16px;
-            text-decoration: none;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+    .link-item:hover .arrow {
+      opacity: 1;
+      transform: translateX(3px);
+    }
 
-        .link-item:hover {
-            background: rgba(255, 255, 255, 0.8);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(124, 169, 130, 0.15);
-            border-color: var(--accent-light);
-        }
+    /* 页脚 */
+    .footer {
+      text-align: center;
+      margin-top: 36px;
+    }
 
-        .link-label {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+    .footer-text {
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+      font-size: 13px;
+      color: var(--ink-muted);
+      letter-spacing: 0.22em;
+    }
 
-        .link-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, var(--accent-light), var(--accent));
-            border-radius: 12px;
-            color: white;
-            font-size: 16px;
-        }
+    /* 响应式 */
+    @media (max-width: 520px) {
+      .card {
+        padding: 44px 26px 36px;
+        border-radius: 24px;
+      }
 
-        .link-title {
-            font-size: 16px;
-            font-weight: 400;
-            color: var(--text-primary);
-            letter-spacing: 0.02em;
-        }
+      .avatar {
+        width: 74px;
+        height: 74px;
+        margin-bottom: 22px;
+      }
 
-        .link-url {
-            font-size: 13px;
-            color: var(--text-muted);
-            transition: color 0.3s ease;
-        }
+      .title {
+        font-size: 20px;
+        letter-spacing: 0.08em;
+      }
 
-        .link-item:hover .link-url {
-            color: var(--accent);
-        }
+      .subtitle {
+        font-size: 16px;
+      }
 
-        .arrow {
-            color: var(--accent);
-            font-size: 14px;
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all 0.3s ease;
-        }
+      .link-item {
+        padding: 15px 18px;
+      }
+    }
 
-        .link-item:hover .arrow {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        /* 页脚 */
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 32px;
-            border-top: 1px solid rgba(124, 169, 130, 0.15);
-        }
-
-        .quote {
-            font-size: 13px;
-            color: var(--text-muted);
-            font-weight: 300;
-            letter-spacing: 0.1em;
-            margin-bottom: 16px;
-            font-style: italic;
-        }
-
-        .footer-text {
-            font-size: 12px;
-            color: var(--text-muted);
-            letter-spacing: 0.15em;
-        }
-
-        /* 呼吸动画 */
-        .breathing {
-            animation: breathing 6s ease-in-out infinite;
-        }
-
-        @keyframes breathing {
-            0%, 100% { opacity: 0.8; }
-            50% { opacity: 1; }
-        }
-
-        /* 响应式 */
-        @media (max-width: 480px) {
-            body {
-                padding: 16px;
-            }
-
-            .card {
-                padding: 40px 28px;
-                border-radius: 24px;
-            }
-
-            .header {
-                margin-bottom: 36px;
-            }
-
-            .avatar {
-                width: 72px;
-                height: 72px;
-            }
-
-            .title {
-                font-size: 22px;
-            }
-
-            .subtitle {
-                font-size: 12px;
-            }
-
-            .link-item {
-                padding: 16px 20px;
-            }
-
-            .link-icon {
-                width: 36px;
-                height: 36px;
-            }
-
-            .link-title {
-                font-size: 15px;
-            }
-
-            .mountain-far { height: 80px; }
-            .mountain-mid { height: 100px; }
-            .mountain-near { height: 50px; }
-        }
-
-        /* 减少动画 */
-        @media (prefers-reduced-motion: reduce) {
-            .cloud, .water-ripple, .breathing {
-                animation: none;
-            }
-            .link-item {
-                transition: none;
-            }
-        }
-    </style>
+    @media (prefers-reduced-motion: reduce) {
+      .bg-photo, .container {
+        animation: none;
+      }
+      .link-item, .link-icon, .link-url, .arrow {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 <body>
-    <!-- 自然风景背景 -->
-    <div class="nature-bg">
-        <!-- 云朵 -->
-        <div class="cloud cloud-1"></div>
-        <div class="cloud cloud-2"></div>
-        <div class="cloud cloud-3"></div>
-        
-        <!-- 远山 -->
-        <div class="mountain">
-            <div class="mountain-far"></div>
-            <div class="mountain-mid"></div>
-            <div class="mountain-near"></div>
+  <div class="bg-photo" aria-hidden="true"></div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <main class="container">
+    <div class="card">
+      <header class="header">
+        <div class="avatar">
+          <img src="https://raw.githubusercontent.com/platoer/rizi/master/rizilog.png" alt="Rizi" />
         </div>
-        
-        <!-- 水面 -->
-        <div class="water">
-            <div class="water-ripple ripple-1"></div>
-            <div class="water-ripple ripple-2"></div>
-            <div class="water-ripple ripple-3"></div>
-        </div>
+        <h1 class="title">简单的日子，就是幸福的日子</h1>
+        <p class="subtitle">Simple days, happy days.</p>
+      </header>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <nav class="links" aria-label="导航链接">
+        <a href="https://blog.rizi.me" target="_blank" rel="noopener noreferrer" class="link-item">
+          <div class="link-label">
+            <span class="link-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </span>
+            <span class="link-title">小日子</span>
+          </div>
+          <div class="link-meta">
+            <span class="link-url">blog.rizi.me</span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      </nav>
+
+      <footer class="footer">
+        <p class="footer-text">© Rizi</p>
+      </footer>
     </div>
-
-    <div class="container">
-        <div class="card">
-            <header class="header">
-                <div class="avatar breathing">
-                    <img src="https://raw.githubusercontent.com/platoer/rizi/master/rizilog.png" alt="Rizi">
-                </div>
-                <h1 class="title">简单的日子，就是幸福的日子</h1>
-                <p class="subtitle">Simple days, happy life</p>
-            </header>
-
-            <nav class="links">
-                <a href="https://blog.rizi.me" target="_blank" class="link-item">
-                    <div class="link-label">
-                        <div class="link-icon">📖</div>
-                        <span class="link-title">小日子</span>
-                    </div>
-                    <span class="link-url">blog.rizi.me</span>
-                    <span class="arrow">→</span>
-                </a>
-            </nav>
-
-            <footer class="footer">
-                <p class="footer-text">© Rizi</p>
-            </footer>
-        </div>
-    </div>
-
-    <script>
-        // 平滑滚动增强
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
-            });
-        });
-    </script>
+  </main>
 </body>
 </html>
